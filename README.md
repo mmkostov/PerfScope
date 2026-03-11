@@ -25,6 +25,8 @@ PerfScope lets users submit a website URL from a web dashboard, runs real asynch
 13. [Operations (Backups, Upgrades, Troubleshooting)](#operations-backups-upgrades-troubleshooting)
 14. [Roadmap](#roadmap)
 
+![PerfScope Dashboard](docs/assets/perfscope-frontend-home.png)
+
 ## What You Get
 
 - Real user-facing dashboard (Next.js 15)
