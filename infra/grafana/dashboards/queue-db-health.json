@@ -1,0 +1,60 @@
+{
+  "id": null,
+  "uid": "perfscope-queue-db",
+  "title": "PerfScope Queue and Database Health",
+  "tags": ["perfscope", "queue", "database"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "10s",
+  "panels": [
+    {
+      "type": "timeseries",
+      "title": "Queue Depth",
+      "gridPos": {"h": 8, "w": 8, "x": 0, "y": 0},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [{"expr": "max(api_queue_depth{job=\"api\"})", "legendFormat": "depth", "refId": "A"}]
+    },
+    {
+      "type": "timeseries",
+      "title": "Redis Used Memory",
+      "gridPos": {"h": 8, "w": 8, "x": 8, "y": 0},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [{"expr": "redis_memory_used_bytes", "legendFormat": "{{instance}}", "refId": "A"}]
+    },
+    {
+      "type": "timeseries",
+      "title": "Redis Connected Clients",
+      "gridPos": {"h": 8, "w": 8, "x": 16, "y": 0},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [{"expr": "redis_connected_clients", "legendFormat": "clients", "refId": "A"}]
+    },
+    {
+      "type": "stat",
+      "title": "PostgreSQL Up",
+      "gridPos": {"h": 4, "w": 6, "x": 0, "y": 8},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [{"expr": "pg_up", "refId": "A"}],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [{"options": {"0": {"text": "DOWN"}, "1": {"text": "UP"}}, "type": "value"}],
+          "thresholds": {"mode": "absolute", "steps": [{"color": "red", "value": 0}, {"color": "green", "value": 1}]}
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "PostgreSQL Connections",
+      "gridPos": {"h": 8, "w": 9, "x": 6, "y": 8},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [{"expr": "pg_stat_database_numbackends", "legendFormat": "{{datname}}", "refId": "A"}]
+    },
+    {
+      "type": "timeseries",
+      "title": "Failed Job Increase (10m)",
+      "gridPos": {"h": 8, "w": 9, "x": 15, "y": 8},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [{"expr": "increase(worker_jobs_failed_total{job=\"worker\"}[10m])", "legendFormat": "failures", "refId": "A"}]
+    }
+  ]
+}

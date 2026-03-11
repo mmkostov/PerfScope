@@ -1,0 +1,13 @@
+.git
+.gitignore
+.github
+.env
+.env.*
+!.env.example
+node_modules
+**/node_modules
+**/.next
+**/__pycache__
+**/*.pyc
+.venv
+*.log

@@ -1,0 +1,65 @@
+groups:
+  - name: perfscope-alerts
+    rules:
+      - alert: ApiDown
+        expr: up{job="api"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "API instance is down"
+          description: "PerfScope API has been unreachable for more than 2 minutes."
+
+      - alert: WorkerDown
+        expr: up{job="worker"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Worker instance is down"
+          description: "PerfScope worker metrics endpoint is unreachable."
+
+      - alert: ApiHighLatency
+        expr: histogram_quantile(0.95, sum by (le) (rate(api_http_request_duration_seconds_bucket{job="api",path!="/api/metrics"}[5m]))) > 1
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High API latency"
+          description: "95th percentile API latency is above 1s for 10 minutes."
+
+      - alert: QueueBacklogHigh
+        expr: max(api_queue_depth{job="api"}) > 100
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Queue backlog is high"
+          description: "Redis queue depth exceeded 100 jobs for 10 minutes."
+
+      - alert: ExcessiveFailedJobs
+        expr: increase(worker_jobs_failed_total{job="worker"}[10m]) > 5
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Excessive failed jobs"
+          description: "More than 5 jobs failed in the last 10 minutes."
+
+      - alert: CpuHighSustained
+        expr: 100 - (avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 85
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "CPU usage high"
+          description: "CPU usage has been above 85% for 15 minutes."
+
+      - alert: DiskUsageHigh
+        expr: ((node_filesystem_size_bytes{mountpoint="/",fstype!~"tmpfs|overlay"} - node_filesystem_avail_bytes{mountpoint="/",fstype!~"tmpfs|overlay"}) / node_filesystem_size_bytes{mountpoint="/",fstype!~"tmpfs|overlay"}) * 100 > 85
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Disk usage high"
+          description: "Root filesystem usage exceeded 85% for 15 minutes."

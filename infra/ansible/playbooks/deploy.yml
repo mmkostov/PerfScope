@@ -1,0 +1,91 @@
+---
+- name: Deploy application node
+  hosts: app
+  become: true
+  vars:
+    compose_file: docker-compose.prod.yml
+  tasks:
+    - name: Ensure deploy directory exists
+      ansible.builtin.file:
+        path: "{{ deploy_path }}"
+        state: directory
+        mode: "0755"
+
+    - name: Sync repository files
+      ansible.posix.synchronize:
+        src: ../../
+        dest: "{{ deploy_path }}"
+        delete: true
+        rsync_opts:
+          - "--exclude=.git"
+          - "--exclude=node_modules"
+          - "--exclude=.next"
+
+    - name: Copy environment file
+      ansible.builtin.copy:
+        src: ../../.env
+        dest: "{{ deploy_path }}/.env"
+        mode: "0600"
+
+    - name: Pull and deploy containers
+      ansible.builtin.command:
+        cmd: docker compose -f {{ compose_file }} up -d --build
+        chdir: "{{ deploy_path }}"
+
+- name: Deploy data node
+  hosts: data
+  become: true
+  tasks:
+    - name: Ensure deploy directory exists
+      ansible.builtin.file:
+        path: "{{ deploy_path }}"
+        state: directory
+        mode: "0755"
+
+    - name: Sync infra docker files
+      ansible.posix.synchronize:
+        src: ../../infra/docker/compose.data.yml
+        dest: "{{ deploy_path }}/compose.data.yml"
+
+    - name: Copy environment file
+      ansible.builtin.copy:
+        src: ../../.env
+        dest: "{{ deploy_path }}/.env"
+        mode: "0600"
+
+    - name: Start data services
+      ansible.builtin.command:
+        cmd: docker compose -f compose.data.yml up -d
+        chdir: "{{ deploy_path }}"
+
+- name: Deploy monitoring node
+  hosts: monitoring
+  become: true
+  tasks:
+    - name: Ensure deploy directory exists
+      ansible.builtin.file:
+        path: "{{ deploy_path }}"
+        state: directory
+        mode: "0755"
+
+    - name: Sync infra docker and config files
+      ansible.posix.synchronize:
+        src: ../../infra/
+        dest: "{{ deploy_path }}/infra"
+        delete: true
+
+    - name: Copy monitoring compose file
+      ansible.posix.synchronize:
+        src: ../../infra/docker/compose.monitoring.yml
+        dest: "{{ deploy_path }}/compose.monitoring.yml"
+
+    - name: Copy environment file
+      ansible.builtin.copy:
+        src: ../../.env
+        dest: "{{ deploy_path }}/.env"
+        mode: "0600"
+
+    - name: Start monitoring services
+      ansible.builtin.command:
+        cmd: docker compose -f compose.monitoring.yml up -d
+        chdir: "{{ deploy_path }}"
